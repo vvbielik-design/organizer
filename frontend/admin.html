@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Органайзер — Адмін-панель</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root { --brand: #1A3C6E; }
+    body { background: #f0f4ff; }
+    .sidebar { width: 240px; min-height: 100vh; background: var(--brand); }
+    .sidebar .nav-link { color: rgba(255,255,255,.75); border-radius: 8px; margin: 2px 8px; }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,.15); color: #fff; }
+    .card { border: none; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+    .stat-card { border-radius: 12px; }
+    .stat-num { font-size: 2rem; font-weight: 700; color: var(--brand); }
+    .role-badge { font-size: .7rem; padding: 2px 8px; border-radius: 12px; }
+    .role-admin { background: #fff3e0; color: #e65100; }
+    .role-user { background: #e8f0fe; color: #1A3C6E; }
+    .table th { font-size: .8rem; text-transform: uppercase; color: #888; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="d-flex">
+    <div class="sidebar d-flex flex-column p-3">
+      <div class="text-white fw-bold fs-5 mb-4 px-2">
+        <i class="bi bi-calendar-check me-2"></i>Органайзер
+      </div>
+      <nav class="nav flex-column">
+        <a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2 me-2"></i>Дашборд</a>
+        <a class="nav-link" href="calendar.html"><i class="bi bi-calendar3 me-2"></i>Календар</a>
+        <a class="nav-link" href="tasks.html"><i class="bi bi-check2-square me-2"></i>Завдання</a>
+        <a class="nav-link" href="notes.html"><i class="bi bi-journal-text me-2"></i>Нотатки</a>
+        <a class="nav-link" href="analytics.html"><i class="bi bi-bar-chart-line me-2"></i>Аналітика</a>
+        <a class="nav-link active" href="admin.html"><i class="bi bi-shield-check me-2"></i>Адмін</a>
+      </nav>
+      <div class="mt-auto">
+        <div class="text-white-50 small px-2 mb-2" id="userName"></div>
+        <button class="btn btn-outline-light btn-sm w-100" onclick="logout()">
+          <i class="bi bi-box-arrow-left me-1"></i>Вийти
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-grow-1 p-4">
+      <div class="d-flex align-items-center mb-4">
+        <h4 class="mb-0 fw-bold"><i class="bi bi-shield-check me-2" style="color:#1A3C6E"></i>Адмін-панель</h4>
+      </div>
+
+      <div class="row g-3 mb-4" id="statsRow">
+        <div class="col-md-3">
+          <div class="card p-3 text-center stat-card">
+            <div class="stat-num" id="statUsers">—</div>
+            <div class="text-muted small">Користувачів</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 text-center stat-card">
+            <div class="stat-num" id="statTasks">—</div>
+            <div class="text-muted small">Завдань</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 text-center stat-card">
+            <div class="stat-num" id="statEvents">—</div>
+            <div class="text-muted small">Подій</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 text-center stat-card">
+            <div class="stat-num" id="statNotes">—</div>
+            <div class="text-muted small">Нотаток</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0 fw-bold"><i class="bi bi-people me-2"></i>Користувачі системи</h5>
+          <span class="badge bg-secondary" id="userCount"></span>
+        </div>
+        <div id="errorMsg" class="alert alert-danger d-none"></div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ім'я</th>
+                <th>Email</th>
+                <th>Роль</th>
+                <th>Дата реєстрації</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+        <div id="emptyMsg" class="text-center text-muted py-3 d-none">Немає користувачів</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h6 class="modal-title fw-bold">Видалити користувача?</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body py-0">
+          <p class="text-muted small" id="confirmText"></p>
+        </div>
+        <div class="modal-footer border-0">
+          <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Скасувати</button>
+          <button class="btn btn-sm btn-danger" id="confirmDelete">Видалити</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    let currentUserId = null;
+    let confirmModal = null;
+
+    async function init() {
+      const me = requireAuth();
+      if (!me) return;
+
+      document.getElementById('userName').textContent = me.name;
+
+      const meData = await apiFetch('/api/auth/me').catch(() => null);
+      if (!meData || meData.role !== 'admin') {
+        window.location.href = 'dashboard.html';
+        return;
+      }
+
+      confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+      document.getElementById('confirmDelete').addEventListener('click', doDelete);
+
+      await Promise.all([loadStats(), loadUsers()]);
+    }
+
+    async function loadStats() {
+      try {
+        const stats = await apiFetch('/api/admin/stats');
+        document.getElementById('statUsers').textContent = stats.users_total;
+        document.getElementById('statTasks').textContent = stats.tasks_total;
+        document.getElementById('statEvents').textContent = stats.events_total;
+        document.getElementById('statNotes').textContent = stats.notes_total;
+      } catch {}
+    }
+
+    async function loadUsers() {
+      const tbody = document.getElementById('usersTable');
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Завантаження...</td></tr>';
+      try {
+        const users = await apiFetch('/api/admin/users');
+        document.getElementById('userCount').textContent = `${users.length} користувачів`;
+
+        if (!users.length) {
+          tbody.innerHTML = '';
+          document.getElementById('emptyMsg').classList.remove('d-none');
+          return;
+        }
+
+        tbody.innerHTML = users.map(u => `
+          <tr>
+            <td class="text-muted small">${u.id}</td>
+            <td class="fw-semibold">${escHtml(u.name)}</td>
+            <td class="text-muted">${escHtml(u.email)}</td>
+            <td>
+              <span class="role-badge ${u.role === 'admin' ? 'role-admin' : 'role-user'}">
+                ${u.role === 'admin' ? 'Адмін' : 'Користувач'}
+              </span>
+            </td>
+            <td class="text-muted small">${formatDate(u.created_at)}</td>
+            <td class="text-end">
+              ${u.role !== 'admin' ? `
+                <button class="btn btn-sm btn-outline-danger" onclick="confirmRemove(${u.id}, '${escHtml(u.name)}')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              ` : ''}
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = '';
+        document.getElementById('errorMsg').textContent = 'Помилка завантаження: ' + err.message;
+        document.getElementById('errorMsg').classList.remove('d-none');
+      }
+    }
+
+    function confirmRemove(id, name) {
+      currentUserId = id;
+      document.getElementById('confirmText').textContent = `Видалити "${name}"? Усі дані будуть втрачені.`;
+      confirmModal.show();
+    }
+
+    async function doDelete() {
+      if (!currentUserId) return;
+      confirmModal.hide();
+      try {
+        await apiFetch(`/api/admin/users/${currentUserId}`, { method: 'DELETE' });
+        await Promise.all([loadStats(), loadUsers()]);
+      } catch (err) {
+        document.getElementById('errorMsg').textContent = 'Помилка видалення: ' + err.message;
+        document.getElementById('errorMsg').classList.remove('d-none');
+      }
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
